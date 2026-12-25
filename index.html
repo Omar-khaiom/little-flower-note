@@ -312,11 +312,38 @@
     const counter = document.querySelector("#counter");
     const message = document.querySelector("#message");
     const storageKey = "little-note-for-you-message";
+    const flowerStorageKey = "little-note-for-you-flowers";
     let flowers = 0;
+
+    function updateCounter() {
+      counter.textContent = flowers === 1
+        ? "1 flower planted. A little more love in the world."
+        : `${flowers} flowers planted. Look at all that love!`;
+    }
 
     document.querySelector("#today").textContent = new Intl.DateTimeFormat(undefined, {
       month: "long", day: "numeric", year: "numeric"
     }).format(new Date());
+
+    try {
+      const savedFlowerCount = localStorage.getItem(flowerStorageKey);
+      if (savedFlowerCount !== null) {
+        const count = Number(savedFlowerCount);
+        if (!Number.isSafeInteger(count) || count < 0) {
+          throw new Error("The saved flower count is invalid.");
+        }
+
+        flowers = count;
+        const savedFlowers = document.createDocumentFragment();
+        for (let i = 0; i < flowers; i += 1) {
+          savedFlowers.append(template.content.cloneNode(true));
+        }
+        garden.append(savedFlowers);
+        if (flowers > 0) updateCounter();
+      }
+    } catch (error) {
+      console.warn("This browser couldn't restore the flower garden.", error);
+    }
 
     try {
       const savedMessage = localStorage.getItem(storageKey);
@@ -336,9 +363,12 @@
     document.querySelector("#plant").addEventListener("click", () => {
       garden.append(template.content.cloneNode(true));
       flowers += 1;
-      counter.textContent = flowers === 1
-        ? "1 flower planted. A little more love in the world."
-        : `${flowers} flowers planted. Look at all that love!`;
+      updateCounter();
+      try {
+        localStorage.setItem(flowerStorageKey, String(flowers));
+      } catch (error) {
+        console.warn("This browser couldn't save the flower garden.", error);
+      }
     });
   </script>
 </body>
