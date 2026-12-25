@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5ead2">
+  <meta name="description" content="A tiny pixel garden and a little note, made just for you.">
+  <title>a little note for you</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #fff9e9;
+      --ink: #413d32;
+      --muted: #827a68;
+      --green: #587456;
+      --dark-green: #38543f;
+      --pink: #e88d9b;
+      --shadow: #c9b99a;
+      --pixel: "Courier New", Courier, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: clamp(18px, 5vw, 64px) 16px;
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      background-color: #f5ead2;
+      background-image: radial-gradient(#dfd0b1 0.8px, transparent 0.8px);
+      background-size: 15px 15px;
+      font-family: var(--pixel);
+      line-height: 1.6;
+    }
+
+    button { font: inherit; }
+
+    .window {
+      width: min(100%, 930px);
+      overflow: hidden;
+      border: 3px solid var(--dark-green);
+      background: var(--paper);
+      box-shadow: 9px 9px 0 rgb(76 78 52 / 18%);
+    }
+
+    .titlebar {
+      min-height: 49px;
+      padding: 8px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: #fff9e9;
+      background: var(--green);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .titlebar-name { display: flex; align-items: center; gap: 10px; }
+    .tiny-flower { width: 18px; height: 18px; image-rendering: pixelated; }
+
+    .window-buttons { display: flex; gap: 6px; }
+    .window-button {
+      width: 20px;
+      height: 20px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #fff9e9;
+      color: #fff9e9;
+      font-size: 12px;
+      line-height: 1;
+    }
+
+    .toolbar {
+      min-height: 37px;
+      padding: 5px 14px;
+      display: flex;
+      align-items: center;
+      gap: 21px;
+      border-bottom: 1px solid #dfd4ba;
+      color: #655f50;
+      background: #f9f2df;
+      font-size: 11px;
+    }
+
+    .toolbar span:first-letter { text-decoration: underline; }
+    .toolbar-note { margin-left: auto; color: var(--muted); }
+
+    .content {
+      padding: clamp(20px, 5vw, 48px);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(230px, 0.8fr);
+      gap: clamp(24px, 5vw, 55px);
+      align-items: center;
+    }
+
+    .note {
+      min-height: 330px;
+      padding: 7px 10px 0 0;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 35px,
+        #e7dcc5 36px,
+        transparent 37px
+      );
+    }
+
+    .date {
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0 0 17px;
+      color: var(--dark-green);
+      font-size: clamp(23px, 4vw, 34px);
+      line-height: 1.3;
+    }
+
+    .message {
+      min-height: 145px;
+      outline: none;
+      font-size: 14px;
+      line-height: 36px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .message:focus-visible {
+      outline: 2px dashed #b27657;
+      outline-offset: 4px;
+    }
+
+    .signature {
+      margin: 20px 0 0;
+      color: #a45e69;
+      font-size: 13px;
+    }
+
+    .garden-card {
+      padding: 18px 16px 15px;
+      border: 2px solid #c7b995;
+      background: #f5efd9;
+      text-align: center;
+    }
+
+    .garden-heading {
+      margin: 0;
+      color: var(--dark-green);
+      font-size: 13px;
+    }
+
+    .garden-hint {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .garden {
+      min-height: 178px;
+      margin: 14px 0 12px;
+      padding: 12px 8px 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: end;
+      align-items: end;
+      justify-content: center;
+      gap: 2px 6px;
+      border-bottom: 5px solid #806044;
+      background: linear-gradient(#e9e9c9 0 78%, #c3cf9b 78%);
+    }
+
+    .flower {
+      width: 64px;
+      height: 94px;
+      flex: 0 0 64px;
+      image-rendering: pixelated;
+      animation: bloom 280ms steps(3, end) both;
+      transform-origin: bottom center;
+    }
+
+    .flower:nth-child(even) { height: 77px; }
+    .flower:nth-child(3n) { height: 105px; }
+    .flower:nth-child(4n + 1) { filter: hue-rotate(35deg); }
+    .flower:nth-child(4n + 2) { filter: hue-rotate(105deg); }
+    .flower:nth-child(4n + 3) { filter: hue-rotate(215deg); }
+
+    @keyframes bloom {
+      from { transform: scale(0.65) translateY(8px); opacity: 0; }
+      to { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .plant-button {
+      padding: 9px 13px;
+      border: 2px solid var(--dark-green);
+      color: #fff9e9;
+      background: var(--green);
+      box-shadow: 3px 3px 0 #b8a98b;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .plant-button:hover { background: var(--dark-green); }
+    .plant-button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #b8a98b; }
+    button:focus-visible { outline: 3px solid #bc737b; outline-offset: 3px; }
+
+    .counter {
+      min-height: 18px;
+      margin: 9px 0 0;
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .footer {
+      padding: 11px 16px;
+      border-top: 1px dashed #d6c9ac;
+      color: var(--muted);
+      font-size: 10px;
+      text-align: center;
+    }
+
+    @media (max-width: 650px) {
+      body { padding: 18px 12px; }
+      .content { grid-template-columns: 1fr; gap: 28px; padding: 24px 20px; }
+      .note { min-height: 290px; }
+      .garden-card { max-width: 390px; width: 100%; margin-inline: auto; }
+      .toolbar { gap: 13px; }
+      .toolbar-note { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="window" aria-label="A little note and flower garden">
+    <header class="titlebar">
+      <div class="titlebar-name">
+        <svg class="tiny-flower" viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges">
+          <rect x="6" y="6" width="4" height="4" fill="#f3c96b"/>
+          <rect x="6" y="1" width="4" height="4" fill="#f5a1a6"/>
+          <rect x="6" y="11" width="4" height="4" fill="#f5a1a6"/>
+          <rect x="1" y="6" width="4" height="4" fill="#f5a1a6"/>
+          <rect x="11" y="6" width="4" height="4" fill="#f5a1a6"/>
+        </svg>
+        <span>a little note for you</span>
+      </div>
+      <div class="window-buttons" aria-hidden="true"><span class="window-button">_</span><span class="window-button">×</span></div>
+    </header>
+    <nav class="toolbar" aria-label="Notepad menu">
+      <span>File</span><span>Edit</span><span>View</span><span>Help</span>
+      <span class="toolbar-note">♡ saved in this little computer</span>
+    </nav>
+
+    <div class="content">
+      <section class="note" aria-labelledby="note-title">
+        <p class="date" id="today"></p>
+        <h1 id="note-title">Hi, my favorite person ♡</h1>
+        <div class="message" id="message" contenteditable="true" role="textbox" aria-label="Your personal note" aria-multiline="true" spellcheck="true">
+          <p>I made you a tiny garden, because you make my world a little brighter every day.</p>
+          <p>Whenever you need a smile, come pick a flower. I love you lots.</p>
+        </div>
+        <p class="signature">— yours, always ♡</p>
+      </section>
+
+      <section class="garden-card" aria-labelledby="garden-title">
+        <h2 class="garden-heading" id="garden-title">your tiny flower garden</h2>
+        <p class="garden-hint">every flower comes with a little love</p>
+        <div class="garden" id="garden" role="img" aria-label="A small pixel flower garden"></div>
+        <button class="plant-button" id="plant" type="button">✿ plant a flower ✿</button>
+        <p class="counter" id="counter" aria-live="polite">A garden is waiting to bloom.</p>
+      </section>
+    </div>
+
+    <footer class="footer">made with love, just for you ♡</footer>
+  </main>
+
+  <template id="flower-template">
+    <svg class="flower" viewBox="0 0 64 110" aria-hidden="true" shape-rendering="crispEdges">
+      <rect x="30" y="38" width="5" height="59" fill="#52734f"/>
+      <rect x="17" y="63" width="15" height="5" fill="#52734f"/>
+      <rect x="12" y="58" width="10" height="5" fill="#6e9460"/>
+      <rect x="35" y="76" width="15" height="5" fill="#52734f"/>
+      <rect x="45" y="71" width="10" height="5" fill="#6e9460"/>
+      <rect x="27" y="25" width="11" height="11" fill="#f2c65d"/>
+      <rect x="27" y="7" width="11" height="15" fill="#ed8999"/>
+      <rect x="27" y="39" width="11" height="11" fill="#ed8999"/>
+      <rect x="9" y="25" width="15" height="11" fill="#ed8999"/>
+      <rect x="41" y="25" width="15" height="11" fill="#ed8999"/>
+      <rect x="16" y="13" width="11" height="11" fill="#ed8999"/>
+      <rect x="38" y="13" width="11" height="11" fill="#ed8999"/>
+      <rect x="16" y="37" width="11" height="11" fill="#ed8999"/>
+      <rect x="38" y="37" width="11" height="11" fill="#ed8999"/>
+      <rect x="27" y="96" width="11" height="5" fill="#52734f"/>
+    </svg>
+  </template>
+
+  <script>
+    const garden = document.querySelector("#garden");
+    const template = document.querySelector("#flower-template");
+    const counter = document.querySelector("#counter");
+    const message = document.querySelector("#message");
+    const storageKey = "little-note-for-you-message";
+    let flowers = 0;
+
+    document.querySelector("#today").textContent = new Intl.DateTimeFormat(undefined, {
+      month: "long", day: "numeric", year: "numeric"
+    }).format(new Date());
+
+    try {
+      const savedMessage = localStorage.getItem(storageKey);
+      if (savedMessage) message.textContent = savedMessage;
+    } catch (error) {
+      console.warn("This browser couldn't restore the saved note.", error);
+    }
+
+    message.addEventListener("input", () => {
+      try {
+        localStorage.setItem(storageKey, message.textContent);
+      } catch (error) {
+        console.warn("This browser couldn't save the note.", error);
+      }
+    });
+
+    document.querySelector("#plant").addEventListener("click", () => {
+      garden.append(template.content.cloneNode(true));
+      flowers += 1;
+      counter.textContent = flowers === 1
+        ? "1 flower planted. A little more love in the world."
+        : `${flowers} flowers planted. Look at all that love!`;
+    });
+  </script>
+</body>
+</html>
